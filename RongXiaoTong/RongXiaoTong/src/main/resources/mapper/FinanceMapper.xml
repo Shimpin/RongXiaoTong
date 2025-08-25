@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qst.crop.dao.FinanceDao">
+
+    <!-- Base result map for Finance entity -->
+    <resultMap id="BaseResultMap" type="com.qst.crop.entity.Finance">
+        <result column="bank_id" jdbcType="INTEGER" property="bankId" />
+        <result column="own_name" jdbcType="VARCHAR" property="ownName" />
+        <result column="real_name" jdbcType="VARCHAR" property="realName" />
+        <result column="status" jdbcType="INTEGER" property="status" />
+        <result column="money" jdbcType="DECIMAL" property="money" />
+        <result column="rate" jdbcType="DECIMAL" property="rate" />
+        <result column="repayment" jdbcType="INTEGER" property="repayment" />
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    </resultMap>
+
+    <!-- Base result map for Intention entity -->
+    <resultMap id="IntentionResultMap" type="com.qst.crop.entity.Intention">
+        <result column="real_name" jdbcType="VARCHAR" property="realName" />
+        <result column="user_name" jdbcType="VARCHAR" property="userName" />
+        <result column="address" jdbcType="VARCHAR" property="address" />
+        <result column="amount" jdbcType="INTEGER" property="amount" />
+        <result column="application" jdbcType="VARCHAR" property="application" />
+        <result column="item" jdbcType="VARCHAR" property="item" />
+        <result column="repayment_period" jdbcType="INTEGER" property="repaymentPeriod" />
+    </resultMap>
+
+    <!-- SQL for selecting base columns -->
+    <sql id="Base_Column_List">
+        finance_id, bank_id, own_name, real_name, status, remark, money, rate, repayment, create_time, update_time
+    </sql>
+
+    <!-- Select Finance by parameters -->
+    <select id="selectByFinance" parameterType="com.qst.crop.entity.Finance" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM tb_finance
+        <where>
+            <if test="bankId != null">
+                AND bank_id = #{bankId,jdbcType=INTEGER}
+            </if>
+            <if test="ownName != null">
+                AND own_name = #{ownName,jdbcType=VARCHAR}
+            </if>
+        </where>
+    </select>
+
+    <!-- Select Finance by primary key -->
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultType="com.qst.crop.entity.Finance">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM tb_finance
+        WHERE finance_id = #{financeId,jdbcType=INTEGER}
+    </select>
+
+    <!-- Select Intention by user name -->
+    <select id="selectIntentionByName" parameterType="java.lang.String" resultMap="IntentionResultMap">
+        SELECT real_name, address, amount, application, item, repayment_period, area, phone
+        FROM tb_financing_intention
+        WHERE user_name = #{name}
+    </select>
+
+    <!-- Select Avatar by user name -->
+    <select id="selectAvatarByName" resultType="java.lang.String">
+        SELECT avatar
+        FROM tb_user
+        WHERE user_name = #{userName}
+    </select>
+
+    <!-- Select Finance Intention based on product and user name -->
+    <select id="selectRecommend" resultType="com.qst.crop.entity.Recommend">
+        SELECT user_name, real_name, phone, address, area, item, amount
+        FROM tb_financing_intention
+        WHERE item = #{product} AND user_name != #{name}
+    </select>
+
+    <!-- Select Intention product by user name -->
+    <select id="selectIntentionProductByName" resultType="java.lang.String">
+        SELECT item
+        FROM tb_financing_intention
+        WHERE user_name = #{name}
+    </select>
+
+    <!-- Select Amount by user name -->
+    <select id="selectAmountByName" resultType="java.lang.Integer">
+        SELECT amount
+        FROM tb_financing_intention
+        WHERE user_name = #{name}
+    </select>
+
+    <!-- Select Money by bank id -->
+    <select id="selectMoneyByBankId" resultType="java.math.BigDecimal">
+        SELECT money
+        FROM tb_bank
+        WHERE bank_id = #{bankId}
+    </select>
+
+    <!-- Select Bank by id -->
+    <select id="selectBankById" resultType="com.qst.crop.entity.Bank">
+        SELECT *
+        FROM tb_bank
+        WHERE bank_id = #{bankId}
+    </select>
+
+    <!-- Insert Finance -->
+    <insert id="insertSelective" parameterType="com.qst.crop.entity.Finance">
+        INSERT INTO tb_finance
+        (bank_id, own_name, real_name, status, money, rate, repayment, create_time, update_time, phone, id_num, file_info)
+        VALUES (#{bankId}, #{ownName}, #{realName}, #{status}, #{money}, #{rate}, #{repayment}, #{createTime}, #{updateTime}, #{phone}, #{idNum}, #{fileInfo})
+    </insert>
+
+    <!-- Insert Intention by name -->
+    <insert id="insertIntentionByName" parameterType="com.qst.crop.entity.Intention">
+        INSERT INTO tb_financing_intention (user_name, real_name, address, amount, application, item, repayment_period, area, phone, create_time, update_time)
+        VALUES (#{userName}, #{realName}, #{address}, #{amount}, #{application}, #{item}, #{repaymentPeriod}, #{area}, #{phone}, #{createTime}, #{updateTime})
+    </insert>
+
+    <!-- Update Finance by primary key -->
+    <update id="updateByPrimaryKeySelective" parameterType="com.qst.crop.entity.Finance">
+        UPDATE tb_finance
+        <set>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="idNum != null">id_num = #{idNum},</if>
+            <if test="money != null">money = #{money},</if>
+            <if test="repayment != null">repayment = #{repayment},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        WHERE finance_id = #{financeId}
+    </update>
+
+    <!-- Update Intention by user name -->
+    <update id="updateIntentionByName" parameterType="com.qst.crop.entity.Intention">
+        UPDATE tb_financing_intention
+        SET real_name = #{realName},
+            amount = #{amount},
+            application = #{application},
+            item = #{item},
+            repayment_period = #{repaymentPeriod},
+            address = #{address},
+            area = #{area},
+            phone = #{phone},
+            update_time = #{updateTime}
+        WHERE user_name = #{userName}
+    </update>
+
+    <!-- Delete Finance by primary key -->
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+        DELETE FROM tb_finance
+        WHERE finance_id = #{financeId}
+    </delete>
+
+    <!-- Delete Intention by user name -->
+    <delete id="deleteIntentionByName">
+        DELETE FROM tb_financing_intention
+        WHERE user_name = #{name}
+    </delete>
+
+</mapper>
